@@ -103,3 +103,14 @@ uv run scripts/video_to_copy.py --check-config
 # 直接提取文案
 uv run scripts/video_to_copy.py "https://v.douyin.com/xxxxxx/"
 ```
+
+---
+
+## 版本记录
+
+### v1.0.0
+- 首个正式可用版本，跑通 **视频链接/口令解析 → 预置 FFmpeg 拆音切片 → 云端 `SenseVoiceSmall` 并发转写 → 对话返回** 完整链路。
+- 内置抖音免 Cookie 无水印直连通道，并支持 `yt-dlp` + 浏览器 Cookie 兜底。
+- 支持超过 5 分钟长视频自动按 5 分钟分段并发识别，自动清洗原始标签与杂音 Emoji。
+- 默认提取音频后自动清理原视频，支持按需保留视频（`/视频内容/视频/`）与保存 `.txt` 文案（`/视频内容/文案/`）。
+- 采用 `uv`（PEP 723）与独立 `.env` 物理隔离设计，支持多个同逻辑 Skill 并存互不干扰。
