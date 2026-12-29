@@ -1,25 +1,26 @@
-# 🎬 video-story
+# video-story
 
-**甩一个视频链接，30 秒直接拿到纯文字文案。**  
-不用自己看长视频、不用手动找工具下视频、不用装 FFmpeg、不用配 Python 环境，**开箱即用，不留垃圾文件。**
+平时刷抖音、小红书、B站看到不错的内容，想把口播文案扒下来自己看或做整理，以前得自己找工具下视频、再本地拆音频、再找地方转文字，太折腾了。
 
-> 专为自媒体创作者、内容拆解、AI 工作流打造的「即插即用」视频文案提取 Skill。
-
----
-
-## 🎯 为什么你需要它？（直击痛点）
-
-- **看视频太慢，想直接看字？** → 丢个链接（抖音 / 小红书 / B站 / YouTube / TikTok），自动把口播变成纯文字，直接发在对话里。
-- **抖音/小红书分享口令带一堆乱码？** → 直接整段复制粘贴进来，自动提取链接 + 免 Cookie 无水印直连下载，不卡壳。
-- **十几分钟的长视频怕接口超时？** → 内置预置 FFmpeg 自动按 **5 分钟** 切分，多段并发转写后按时间顺序完美拼接。
-- **电脑被塞满几十 MB 的视频垃圾？** → 提取完音频**默认自动删除原视频**，干干净净（需要留档再按需保留）。
-- **怕和项目里其他 Skill 冲突串味？** → 密钥只读本文件夹的 `.env`，完全物理隔离，零全局污染。
+所以我干脆写了这个即插即用的 Skill：丢一个视频链接进去，自动完成**下载 → 拆音切片 → 云端 `SenseVoiceSmall` 转写**，直接把纯文字文案吐回对话框里。
 
 ---
 
-## ⚡ 3 步直接开用（最快 1 分钟跑通）
+## 我做这个工具时解决的几个痛点
 
-### 1. 装好 `uv`（唯一需要的一个工具）
+- **不想装一堆环境**：脚本用了 PEP 723（`uv run`），内置了 `imageio-ffmpeg`，不用手动配 Python 虚拟环境，也不用自己装系统级 FFmpeg。
+- **不想硬盘被视频塞满**：提取完音频后，**默认自动把下载的视频删掉**，只留干净的文案；如果某条视频确实想留着，再加一句 `保留视频` 就行。
+- **抖音口令直接粘**：平时从手机复制出来的分享文本带一堆乱码和中文，不用手动删，整段丢进去会自动提取链接，并走免 Cookie 无水印直连下载。
+- **长视频不超时**：超过 5 分钟的视频会自动用 FFmpeg 按 5 分钟一段切开，并发发给云端识别，最后按顺序拼好。
+- **多个 Skill 不打架**：配置只读当前文件夹里的 `.env`，不碰全局环境变量；配合 `agents/openai.yaml` 关掉了隐式触发，只有敲 `$video-story` 或 `/video-story` 时才会跑。
+
+---
+
+## 怎么用（3 步跑通）
+
+### 1. 装一个 `uv`
+脚本靠它自动拉依赖，装一次就行：
+
 - **Windows (PowerShell)**：
   ```powershell
   powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
@@ -30,92 +31,92 @@
   ```
 
 ### 2. 放进你的项目
-在 Codex 中输入一行命令直接安装（或直接把本仓库放进你项目的 `.agents/skills/video-story/`）：
+在 Codex 里直接装进当前项目（或者手动把仓库放进 `.agents/skills/video-story/`）：
 ```text
 $skill-installer install https://github.com/vowvow037/video-story
 ```
 
-### 3. 填上你的云端密钥
-进入 `video-story` 文件夹，把 `.env.example` 复制重命名为 **`.env`**，填入密钥（以硅基流动 SiliconFlow 为例）：
+### 3. 配好你自己的云端 Key
+进到 `video-story` 目录，把 `.env.example` 复制改名为 `.env`，填上你的云端接口和 Key（我默认用的是硅基流动 SiliconFlow）：
 ```ini
 SENSEVOICE_API_URL=https://api.siliconflow.cn/v1/audio/transcriptions
 SENSEVOICE_API_KEY=sk-你的云端密钥
 SENSEVOICE_MODEL=FunAudioLLM/SenseVoiceSmall
 ```
-> 其他网关或自建 FunASR 服务配置见 [references/cloud-api-setup.md](./references/cloud-api-setup.md)。
+> 如果你用的是自己的 FunASR 服务或其他网关，可以参考 [references/cloud-api-setup.md](./references/cloud-api-setup.md)。
 
 ---
 
-## 🚀 日常怎么用？
+## 平时怎么喊它干活
 
-在 **Codex / Antigravity / WorkBuddy** 等工具里，直接输入：
+在 **Codex / Antigravity / WorkBuddy** 里直接用：
 
 - **只要文案（默认自动删视频，直接对话返回）**：
   ```text
   $video-story https://v.douyin.com/xxxxxx/
   ```
-- **想顺便把原视频存下来**（自动存进当前项目的 `/视频内容/视频/`）：
+- **想把原视频留下来**（存到当前项目的 `/视频内容/视频/`）：
   ```text
   $video-story https://v.douyin.com/xxxxxx/ 保留视频
   ```
-- **想顺便生成 `.txt` 文案文件**（自动存进当前项目的 `/视频内容/文案/`）：
+- **想顺便存成 `.txt`**（存到当前项目的 `/视频内容/文案/`）：
   ```text
   $video-story https://v.douyin.com/xxxxxx/ 保存txt
   ```
 
 ---
 
-## ⚙️ 技术原理与执行流程
+## 底层是怎么跑的
 
 ```text
   视频链接 / 分享口令 / 本地视频
                │
                ▼
-  [1] 独立配置校验 (仅读取当前 Skill 目录下的 .env，绝不串味)
+  [1] 检查配置 (只读当前 Skill 目录下的 .env)
                │
                ▼
-  [2] 视频获取 (抖音免 Cookie 直连 / yt-dlp + 浏览器 Cookie 兜底)
+  [2] 下载视频 (抖音免 Cookie 直连 / yt-dlp + 浏览器 Cookie 兜底)
       └─▶ 暂存至 <项目根目录>/视频内容/视频/
                │
                ▼
-  [3] 预置 FFmpeg 拆音切片 (零手动安装，PEP 723 自动预置)
-      ├─ 提取 16kHz 单声道清晰人声
-      ├─ 长视频自动按 5 分钟 (300s) 切片
-      └─ 提取完毕默认立即删除原视频（加 --keep-video 可保留）
+  [3] FFmpeg 拆音切片 (内置预置，无需手装)
+      ├─ 提取 16kHz 单声道音频
+      ├─ 长视频按 5 分钟 (300s) 自动切片
+      └─ 拆完默认直接删掉原视频（加 --keep-video 才保留）
                │
                ▼
-  [4] 云端并发转写 (SenseVoiceSmall)
-      ├─ 多分段并发上传 + 指数退避重试
-      └─ 按时间顺序拼接 + 自动清洗标签与杂音 Emoji
+  [4] 云端 SenseVoiceSmall 并发转写
+      ├─ 多段并发请求 + 失败重试
+      └─ 按顺序拼接，顺手洗掉原始标签和杂音 Emoji
                │
                ▼
-  [5] 结果交付
+  [5] 返回结果
       ├─ 默认：直接对话返回
-      └─ 可选：加 --save-txt 生成至 <项目根目录>/视频内容/文案/<标题>.txt
+      └─ 可选：加 --save-txt 存到 <项目根目录>/视频内容/文案/<标题>.txt
 ```
 
-### 命令行独立调试（可选）
+也可以直接在终端里单跑脚本：
 ```powershell
-# 检查配置与预置 FFmpeg 是否就绪
+# 检查配置和 FFmpeg 状态
 uv run scripts/video_to_copy.py --check-config
 
-# 提取文案（可选 --keep-video / --save-txt / --cookies-from-browser edge）
+# 直接提取文案
 uv run scripts/video_to_copy.py "https://v.douyin.com/xxxxxx/"
 ```
 
 ---
 
-## 📁 目录结构
+## 目录说明
 
 ```text
 video-story/
-├── SKILL.md                        # Skill 核心指令与触发规范
-├── .env.example                    # 专属云端配置模板（复制为 .env 使用）
-├── .gitignore                      # 自动忽略 .env 密钥与本地媒体产物
+├── SKILL.md                        # Skill 指令定义
+├── .env.example                    # 配置模板（复制成 .env 使用）
+├── .gitignore                      # 忽略 .env 和本地视频/文案产物
 ├── agents/
-│   └── openai.yaml                 # Codex 显式调用策略与中文显示名
+│   └── openai.yaml                 # Codex 显式调用策略与中文名
 ├── scripts/
-│   └── video_to_copy.py            # 核心流水线（下载 + FFmpeg切片 + 云端并发转写）
+│   └── video_to_copy.py            # 主脚本（下载 + 切片 + 并发转写）
 └── references/
-    └── cloud-api-setup.md          # 各云端平台 / 自建服务配置手册
+    └── cloud-api-setup.md          # 云端接口配置说明
 ```
