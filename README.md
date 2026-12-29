@@ -2,11 +2,11 @@
 
 平时刷抖音、小红书、B站看到不错的内容，想把口播文案扒下来自己看或做整理，以前得自己找工具下视频、再本地拆音频、再找地方转文字，太折腾了。
 
-所以我干脆写了这个即插即用的 Skill：丢一个视频链接进去，自动完成**下载 → 拆音切片 → 云端 `SenseVoiceSmall` 转写**，直接把纯文字文案吐回对话框里。
+所以干脆写了这个即插即用的 Skill：丢一个视频链接进去，自动完成**下载 → 拆音切片 → 云端 `SenseVoiceSmall` 转写**，直接把纯文字文案吐回对话框里。
 
 ---
 
-## 我做这个工具时解决的几个痛点
+## 做这个工具时解决的几个痛点
 
 - **不想装一堆环境**：脚本用了 PEP 723（`uv run`），内置了 `imageio-ffmpeg`，不用手动配 Python 虚拟环境，也不用自己装系统级 FFmpeg。
 - **不想硬盘被视频塞满**：提取完音频后，**默认自动把下载的视频删掉**，只留干净的文案；如果某条视频确实想留着，再加一句 `保留视频` 就行。
@@ -37,7 +37,7 @@ $skill-installer install https://github.com/vowvow037/video-story
 ```
 
 ### 3. 配好你自己的云端 Key
-进到 `video-story` 目录，把 `.env.example` 复制改名为 `.env`，填上你的云端接口和 Key（我默认用的是硅基流动 SiliconFlow）：
+进到 `video-story` 目录，把 `.env.example` 复制改名为 `.env`，填上你的云端接口和 Key（默认配置的是硅基流动 SiliconFlow）：
 ```ini
 SENSEVOICE_API_URL=https://api.siliconflow.cn/v1/audio/transcriptions
 SENSEVOICE_API_KEY=sk-你的云端密钥
