@@ -103,20 +103,3 @@ uv run scripts/video_to_copy.py --check-config
 # 直接提取文案
 uv run scripts/video_to_copy.py "https://v.douyin.com/xxxxxx/"
 ```
-
----
-
-## 目录说明
-
-```text
-video-story/
-├── SKILL.md                        # Skill 指令定义
-├── .env.example                    # 配置模板（复制成 .env 使用）
-├── .gitignore                      # 忽略 .env 和本地视频/文案产物
-├── agents/
-│   └── openai.yaml                 # Codex 显式调用策略与中文名
-├── scripts/
-│   └── video_to_copy.py            # 主脚本（下载 + 切片 + 并发转写）
-└── references/
-    └── cloud-api-setup.md          # 云端接口配置说明
-```
