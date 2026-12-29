@@ -1,50 +1,25 @@
-# video-story — 视频文案提取 Skill
+# 🎬 video-story
 
-> **一句话介绍**：丢一个视频链接（抖音 / 小红书 / B站 / YouTube / TikTok 等）或本地视频，自动完成 **下载 → 拆音切片 → 云端 `SenseVoiceSmall` 并发转写 → 对话返回纯文字文案**。
->
-> 零全局依赖、开箱即用、多 Skill 物理隔离。
+**甩一个视频链接，30 秒直接拿到纯文字文案。**  
+不用自己看长视频、不用手动找工具下视频、不用装 FFmpeg、不用配 Python 环境，**开箱即用，不留垃圾文件。**
 
----
-
-## 工作原理与技术流程
-
-```text
-  视频链接 / 分享口令 / 本地视频
-               │
-               ▼
-  [1] 前置校验 (仅读取当前 Skill 目录下的 .env)
-               │
-               ▼
-  [2] 媒体获取 (抖音免 Cookie 无水印直连 / yt-dlp + 浏览器 Cookie 兜底)
-      └─▶ 暂存至 <项目根目录>/视频内容/视频/
-               │
-               ▼
-  [3] 音频提取与分段 (内置预置 FFmpeg，无需手动安装)
-      ├─ 提取 16kHz 单声道清晰人声
-      ├─ 长视频自动按 5 分钟 (300s) 切片
-      └─ 提取完毕默认立即删除原视频（加 --keep-video 可保留）
-               │
-               ▼
-  [4] 云端并发转写 (SenseVoiceSmall)
-      ├─ 多分段并发上传 + 指数退避重试
-      └─ 按时间顺序拼接 + 自动清洗情感/事件标签与 Emoji
-               │
-               ▼
-  [5] 结果交付
-      ├─ 默认：直接对话返回
-      └─ 可选：加 --save-txt 生成至 <项目根目录>/视频内容/文案/<标题>.txt
-```
-
-### 核心特性
-- **零环境折腾**：基于 **PEP 723 (`uv run`)** + **`imageio-ffmpeg`**，首次运行自动缓存依赖与预置 FFmpeg，不用手动配 Python 虚拟环境，也不用装系统级 FFmpeg。
-- **物理隔离不串味**：配置只读本 Skill 文件夹内的 `.env`，绝不读取系统环境变量或业务项目 `.env`；配合 `agents/openai.yaml` 关闭隐式乱触发，只响应 `$video-story` / `/video-story` / `视频文案提取` 显式调用。
-- **长视频稳定不超时**：超过 5 分钟的长视频自动切分并发请求云端，避免单次上传超限。
+> 专为自媒体创作者、内容拆解、AI 工作流打造的「即插即用」视频文案提取 Skill。
 
 ---
 
-## 快速上手（3 步即用）
+## 🎯 为什么你需要它？（直击痛点）
 
-### 第 1 步：安装 `uv`（唯一前置工具）
+- **看视频太慢，想直接看字？** → 丢个链接（抖音 / 小红书 / B站 / YouTube / TikTok），自动把口播变成纯文字，直接发在对话里。
+- **抖音/小红书分享口令带一堆乱码？** → 直接整段复制粘贴进来，自动提取链接 + 免 Cookie 无水印直连下载，不卡壳。
+- **十几分钟的长视频怕接口超时？** → 内置预置 FFmpeg 自动按 **5 分钟** 切分，多段并发转写后按时间顺序完美拼接。
+- **电脑被塞满几十 MB 的视频垃圾？** → 提取完音频**默认自动删除原视频**，干干净净（需要留档再按需保留）。
+- **怕和项目里其他 Skill 冲突串味？** → 密钥只读本文件夹的 `.env`，完全物理隔离，零全局污染。
+
+---
+
+## ⚡ 3 步直接开用（最快 1 分钟跑通）
+
+### 1. 装好 `uv`（唯一需要的一个工具）
 - **Windows (PowerShell)**：
   ```powershell
   powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
@@ -54,41 +29,72 @@
   curl -LsSf https://astral.sh/uv/install.sh | sh
   ```
 
-### 第 2 步：安装到你的项目
-将本仓库放到你项目的 `.agents/skills/video-story/` 目录下（或直接用 Codex 一键安装）：
+### 2. 放进你的项目
+在 Codex 中输入一行命令直接安装（或直接把本仓库放进你项目的 `.agents/skills/video-story/`）：
 ```text
 $skill-installer install https://github.com/vowvow037/video-story
 ```
 
-### 第 3 步：配置云端 `SenseVoiceSmall` 密钥
-进入 `video-story` 文件夹，把 `.env.example` 复制重命名为 **`.env`**，填入你的云端接口与密钥（以硅基流动 SiliconFlow 为例）：
+### 3. 填上你的云端密钥
+进入 `video-story` 文件夹，把 `.env.example` 复制重命名为 **`.env`**，填入密钥（以硅基流动 SiliconFlow 为例）：
 ```ini
 SENSEVOICE_API_URL=https://api.siliconflow.cn/v1/audio/transcriptions
 SENSEVOICE_API_KEY=sk-你的云端密钥
 SENSEVOICE_MODEL=FunAudioLLM/SenseVoiceSmall
 ```
-> 其他网关或自建 FunASR 服务配置方式见 [references/cloud-api-setup.md](./references/cloud-api-setup.md)。
+> 其他网关或自建 FunASR 服务配置见 [references/cloud-api-setup.md](./references/cloud-api-setup.md)。
 
 ---
 
-## 日常使用方式
+## 🚀 日常怎么用？
 
-在支持 Agent Skills 的工具（**Codex / Antigravity / WorkBuddy** 等）中直接唤起：
+在 **Codex / Antigravity / WorkBuddy** 等工具里，直接输入：
 
-- **默认极速模式**（提取完自动删除视频，直接对话返回）：
+- **只要文案（默认自动删视频，直接对话返回）**：
   ```text
   $video-story https://v.douyin.com/xxxxxx/
   ```
-- **保留原视频**（视频存入当前项目的 `/视频内容/视频/`）：
+- **想顺便把原视频存下来**（自动存进当前项目的 `/视频内容/视频/`）：
   ```text
   $video-story https://v.douyin.com/xxxxxx/ 保留视频
   ```
-- **保存为 `.txt` 文件**（文案存入当前项目的 `/视频内容/文案/`）：
+- **想顺便生成 `.txt` 文案文件**（自动存进当前项目的 `/视频内容/文案/`）：
   ```text
   $video-story https://v.douyin.com/xxxxxx/ 保存txt
   ```
 
-### 命令行独立运行（可选）
+---
+
+## ⚙️ 技术原理与执行流程
+
+```text
+  视频链接 / 分享口令 / 本地视频
+               │
+               ▼
+  [1] 独立配置校验 (仅读取当前 Skill 目录下的 .env，绝不串味)
+               │
+               ▼
+  [2] 视频获取 (抖音免 Cookie 直连 / yt-dlp + 浏览器 Cookie 兜底)
+      └─▶ 暂存至 <项目根目录>/视频内容/视频/
+               │
+               ▼
+  [3] 预置 FFmpeg 拆音切片 (零手动安装，PEP 723 自动预置)
+      ├─ 提取 16kHz 单声道清晰人声
+      ├─ 长视频自动按 5 分钟 (300s) 切片
+      └─ 提取完毕默认立即删除原视频（加 --keep-video 可保留）
+               │
+               ▼
+  [4] 云端并发转写 (SenseVoiceSmall)
+      ├─ 多分段并发上传 + 指数退避重试
+      └─ 按时间顺序拼接 + 自动清洗标签与杂音 Emoji
+               │
+               ▼
+  [5] 结果交付
+      ├─ 默认：直接对话返回
+      └─ 可选：加 --save-txt 生成至 <项目根目录>/视频内容/文案/<标题>.txt
+```
+
+### 命令行独立调试（可选）
 ```powershell
 # 检查配置与预置 FFmpeg 是否就绪
 uv run scripts/video_to_copy.py --check-config
@@ -99,7 +105,7 @@ uv run scripts/video_to_copy.py "https://v.douyin.com/xxxxxx/"
 
 ---
 
-## 目录结构
+## 📁 目录结构
 
 ```text
 video-story/
