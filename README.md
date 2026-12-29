@@ -31,7 +31,7 @@
                │
                ▼
   [5] 结果交付
-      ├─ 默认：直接在对话中以 ```文案内容``` 返回
+      ├─ 默认：直接对话返回
       └─ 可选：加 --save-txt 生成至 <项目根目录>/视频内容/文案/<标题>.txt
 ```
 
@@ -75,7 +75,7 @@ SENSEVOICE_MODEL=FunAudioLLM/SenseVoiceSmall
 
 在支持 Agent Skills 的工具（**Codex / Antigravity / WorkBuddy** 等）中直接唤起：
 
-- **默认极速模式**（提取完自动删除视频，仅在对话返回 ` ```文案``` `）：
+- **默认极速模式**（提取完自动删除视频，直接对话返回）：
   ```text
   $video-story https://v.douyin.com/xxxxxx/
   ```
