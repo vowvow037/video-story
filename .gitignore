@@ -1,0 +1,14 @@
+# 忽略所有层级的专属 .env 密钥文件（切勿提交到 GitHub）
+.env
+**/.env
+*.env.local
+
+# Python 缓存
+__pycache__/
+**/__pycache__/
+*.py[cod]
+
+# 本地运行生成的视频与文案产物
+视频内容/
+cookies.txt
+**/*cookies*.txt

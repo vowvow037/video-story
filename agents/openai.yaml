@@ -1,0 +1,7 @@
+interface:
+  display_name: "视频文案提取 (video-story)"
+  short_description: "【视频文案提取】内置 FFmpeg 拆音切片并调用专属云端 SenseVoiceSmall 极速提取文案（默认自动清理视频，可选保留视频或保存 txt）。"
+  default_prompt: "请把这个视频链接转成文案返回给我："
+
+policy:
+  allow_implicit_invocation: false
